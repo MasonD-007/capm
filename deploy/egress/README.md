@@ -66,6 +66,20 @@ capm does not publish one yet. On a single k3s node you can skip the registry:
 Check the result with `kubectl kustomize`: `capm-egress-firewall` must be the
 first init container. The agent runs as uid 1000, without capabilities.
 
+## Changing the list
+
+Update `egress.txt` and run `kubectl apply -k` again. The ConfigMap's name
+contains a hash of the list, so a new list replaces the pod. This is
+deliberate: what a pod may reach is fixed for its lifetime, and every change
+shows up as a rollout.
+
+- Whatever the agent was doing is lost with the old pod.
+- The old pod keeps the old list until it has shut down, up to
+  `terminationGracePeriodSeconds` (30 by default).
+- Editing the ConfigMap in the cluster has no effect on running pods. Keep
+  kustomize's name hash on (no `disableNameSuffixHash`), or a changed list will
+  not reach them either.
+
 ## Limits
 
 - **Names, not content.** The proxy connects to the declared host but cannot

@@ -45,3 +45,6 @@ next-env.d.ts
 
 # superpowers
 docs/superpowers/
+
+# written by deploy/egress/demo.sh
+deploy/egress/demo/egress.txt

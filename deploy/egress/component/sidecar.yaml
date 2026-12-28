@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: any # the target in kustomization.yaml selects the Deployments
+spec:
+  template:
+    spec:
+      # With the host's network, the firewall would be loaded on the node.
+      hostNetwork: false
+      # The agent cannot reach the API server; do not hand it a token either.
+      automountServiceAccountToken: false
+      initContainers:
+        - name: capm-egress-firewall
+          image: capm-egress
+          command: [nft, -f, /etc/capm/rules.nft]
+          securityContext:
+            runAsUser: 0
+            runAsNonRoot: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+              add: [NET_ADMIN]
+        # A native sidecar (Kubernetes 1.29+): up before the agent starts.
+        - name: capm-egress-proxy
+          image: capm-egress
+          restartPolicy: Always
+          securityContext:
+            runAsUser: 15001 # the uid rules.nft lets out
+            runAsGroup: 15001
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          startupProbe:
+            exec:
+              command: [bash, -c, "</dev/tcp/127.0.0.1/15001"]
+            periodSeconds: 1
+            failureThreshold: 30
+          volumeMounts:
+            - name: capm-egress
+              mountPath: /etc/capm/egress.txt
+              subPath: egress.txt
+              readOnly: true
+      containers:
+        - name: agent
+          # The firewall goes by uid, so the agent must not be able to become
+          # 15001: a fixed other uid, no setuid binaries, no capabilities.
+          securityContext:
+            runAsUser: 1000
+            runAsNonRoot: true
+            privileged: false
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          env:
+            # Both cases: clients differ in which they read.
+            - {name: HTTPS_PROXY, value: "http://127.0.0.1:15001"}
+            - {name: https_proxy, value: "http://127.0.0.1:15001"}
+            - {name: HTTP_PROXY, value: "http://127.0.0.1:15001"}
+            - {name: http_proxy, value: "http://127.0.0.1:15001"}
+            - {name: NO_PROXY, value: "localhost,127.0.0.1"}
+            - {name: no_proxy, value: "localhost,127.0.0.1"}
+      volumes:
+        - name: capm-egress
+          configMap:
+            name: capm-egress

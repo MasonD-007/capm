@@ -109,7 +109,7 @@ context:
 | `mcp` | Remote MCP servers, each optionally bound to one secret |
 | `context` | Files published with the bundle and given to the agent |
 
-These are **declared** permissions. `capm run` does not yet restrict the sandbox to exactly the listed hosts; see [docs/security-notes.md](docs/security-notes.md).
+These are **declared** permissions. `capm run` does not yet restrict the sandbox to exactly the listed hosts; see [docs/security-notes.md](docs/security-notes.md). In a Kubernetes pod they can be enforced: see [deploy/egress](deploy/egress/README.md).
 
 ## CLI
 
@@ -122,6 +122,7 @@ capm push      Publish a bundle
 capm search    Find bundles (also: capm list)
 capm pull      Download a bundle; check its sha256 digest and, when it is signed, its signature
 capm run       Launch a bundle in a Docker Sandbox
+capm egress    Print the host allowlist for the Kubernetes egress sidecar
 ```
 
 `capm` with no arguments lists every command. [docs/getting-started.md](docs/getting-started.md) walks through writing and publishing a first bundle.
@@ -146,6 +147,7 @@ capm shows two kinds of summary and never mixes them:
 - [ ] `capm push` / `capm pull` with OCI artifacts and signature verification
 - [ ] `capm run` on sbx: egress policy, secret injection, model endpoint injection
 - [ ] Additional interfaces (HTTP, MCP, A2A)
+- [x] Egress enforcement for Kubernetes pods ([deploy/egress](deploy/egress/README.md))
 - [ ] Kubernetes runtime via Kata Containers
 - [ ] Web UI for browsing agents and their permission summaries
 

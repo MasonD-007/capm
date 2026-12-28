@@ -8,7 +8,8 @@ import "github.com/MasonD-007/capm/manifest"
 // parses cli/run.go and the other dispatching functions with go/parser, so a
 // command or subcommand added to the code but not to this table fails CI.
 // TestCompletionTableFlagsMatchFlagSets does the same for the flags of every
-// command that builds a flag.FlagSet (init, run, lint, push); the flags that
+// command that builds a flag.FlagSet (init, run, lint, push,
+// egress); the flags that
 // other commands parse by hand are only as accurate as this table.
 
 // valueKind says what a flag takes after it.
@@ -94,6 +95,8 @@ var commandTable = []cmdSpec{
 		boolFlag("accept-permission-changes"), boolFlag("accept-changed-digest"),
 		{Name: "workdir", Value: valDir}, freeFlag("model-url"), freeFlag("model-key"), freeFlag("model"),
 	}},
+	{Name: "egress", Desc: "Print a bundle's host allowlist for the Kubernetes egress sidecar", Pos: posDir,
+		Flags: []flagSpec{freeFlag("allow-host")}},
 	{Name: "search", Desc: "Find bundles whose owner, name or description contains the text", Pos: posFree,
 		Flags: []flagSpec{{Name: "sort", Value: valEnum, Enum: sortValues}}},
 	{Name: "list", Desc: "List bundles in the registry, or only one owner's", Pos: posOwner,

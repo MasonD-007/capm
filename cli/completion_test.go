@@ -168,7 +168,7 @@ func flagNames(t *testing.T, file, set string) map[string]bool {
 }
 
 func TestCompletionTableFlagsMatchFlagSets(t *testing.T) {
-	for cmd, file := range map[string]string{"init": "cmd_init.go", "run": "cmd_run.go", "lint": "cmd_lint.go", "push": "cmd_push.go"} {
+	for cmd, file := range map[string]string{"init": "cmd_init.go", "run": "cmd_run.go", "lint": "cmd_lint.go", "push": "cmd_push.go", "egress": "cmd_egress.go"} {
 		want := flagNames(t, file, cmd)
 		if len(want) == 0 {
 			t.Fatalf("%s: found no flags for %q; the drift test needs updating", file, cmd)

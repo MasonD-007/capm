@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: capm-demo
+resources:
+  - agent.yaml
+components:
+  - ../component
+# The name gets a content hash, so changing the list restarts the pod.
+configMapGenerator:
+  - name: capm-egress
+    files:
+      - egress.txt
+images:
+  - name: capm-egress
+    newTag: dev

@@ -1,0 +1,11 @@
+# Adds capm egress enforcement to every Deployment labelled
+# capm.dev/egress: enforced. The overlay that uses it must
+#   - name the agent's container "agent", and
+#   - generate a ConfigMap "capm-egress" holding egress.txt (from capm egress).
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - path: sidecar.yaml
+    target:
+      kind: Deployment
+      labelSelector: capm.dev/egress=enforced

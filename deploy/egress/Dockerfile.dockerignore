@@ -1,0 +1,8 @@
+*
+!manifest/go.mod
+!manifest/go.sum
+!cli/go.mod
+!cli/go.sum
+!cli/internal/egress
+!cli/cmd/capm-egress-proxy
+!deploy/egress/rules.nft

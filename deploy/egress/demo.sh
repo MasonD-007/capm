@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
-# Runs a pod that may reach api.github.com and nothing else, in a kind cluster.
+# Runs a pod that may reach api.github.com and nothing else, in a local k3s
+# node (k3s in Docker).
 #
-#   demo.sh up     create the cluster, build the sidecar image, deploy the pod
+#   demo.sh up     start a new k3s node, build the sidecar image, deploy the pod
 #   demo.sh show   curl a declared host, an undeclared one, and around the proxy
 #   demo.sh logs   follow the sidecar's log
-#   demo.sh down   delete the cluster
+#   demo.sh down   delete the k3s node
 #
-# Needs docker, kind, kubectl and go. KIND_IMAGE picks another node image.
+# Needs docker and go. K3S_IMAGE picks another k3s version.
 set -euo pipefail
 
-cluster=capm-egress-demo
+node=capm-egress-k3s
+image="${K3S_IMAGE:-rancher/k3s:v1.37.4-k3s1}"
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
-k() { kubectl --context "kind-$cluster" -n capm-demo "$@"; }
+k() { docker exec "$node" kubectl -n capm-demo "$@"; }
 
 # try <what> <curl args>: prints the command and what curl says about it.
 try() {
@@ -24,14 +26,24 @@ try() {
 
 case "${1:-}" in
 up)
-  kind get clusters 2>/dev/null | grep -qx "$cluster" ||
-    kind create cluster --name "$cluster" ${KIND_IMAGE:+--image "$KIND_IMAGE"} --wait 120s
-  docker build -f "$here/Dockerfile" -t capm-egress:dev "$root"
-  kind load docker-image capm-egress:dev --name "$cluster"
-  # Not a redirect into egress.txt: a failed run would leave an empty list.
+  # Before anything is started. Not a redirect into egress.txt: a failed run
+  # would leave an empty list.
   hosts="$(cd "$root" && go run ./cli egress "$here/demo")"
   printf '%s\n' "$hosts" >"$here/demo/egress.txt"
-  kubectl --context "kind-$cluster" apply -k "$here/demo"
+  docker build -f "$here/Dockerfile" -t capm-egress:dev "$root"
+
+  # Always a new node: k3s does not survive its container getting another IP.
+  docker rm -fv "$node" >/dev/null 2>&1 || true
+  docker run -d --privileged --name "$node" -v "$here:/egress:ro" "$image" \
+    server --disable=traefik,servicelb,metrics-server,local-storage >/dev/null
+  echo "waiting for k3s"
+  for _ in $(seq 90); do
+    # The service account is the last thing a pod needs.
+    k -n default get serviceaccount default >/dev/null 2>&1 && break
+    sleep 1
+  done
+  docker save capm-egress:dev | docker exec -i "$node" ctr -n k8s.io images import - >/dev/null
+  k apply -k /egress/demo
   k rollout status deploy/agent --timeout 180s
   ;;
 show)
@@ -41,7 +53,7 @@ show)
   try "the same, by address, so without DNS" --noproxy '*' --resolve example.com:443:1.1.1.1 https://example.com
   ;;
 logs) k logs deploy/agent -c capm-egress-proxy -f ;;
-down) kind delete cluster --name "$cluster" ;;
+down) docker rm -fv "$node" ;;
 *)
   sed -n '2,/^set/{/^set/!s/^# \{0,1\}//p}' "$0"
   exit 2

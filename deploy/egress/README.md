@@ -20,7 +20,7 @@ capm.yaml ──capm egress──▶ egress.txt ──ConfigMap──▶ proxy s
 
 ## Demo
 
-Needs docker, kind, kubectl and go.
+Runs a k3s node in Docker. Needs docker and go.
 
 ```sh
 deploy/egress/demo.sh up
@@ -35,8 +35,10 @@ and `example.com` again while ignoring the proxy (no connection).
 ## Use it for your own agent
 
 Needs Kubernetes 1.29 or newer (native sidecars) and nodes with nftables.
+Tested on k3s v1.37.4 and v1.38.0-rc3.
 Build the image from [Dockerfile](Dockerfile) and push it to your registry;
-capm does not publish one yet. Then, in your overlay (see [demo](demo)):
+capm does not publish one yet. On a single k3s node you can skip the registry:
+`docker save capm-egress:dev | sudo k3s ctr images import -`. Then, in your overlay (see [demo](demo)):
 
 1. Label the Deployment `capm.dev/egress: enforced` and name its agent
    container `agent`. **Without the label nothing is added and nothing is

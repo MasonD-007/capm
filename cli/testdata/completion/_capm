@@ -39,6 +39,7 @@ _capm() {
       'pull:Download a bundle and check its digest'
       'inspect:Show a bundle'\''s declared permissions'
       'run:Launch an agent in a Docker Sandbox (sbx)'
+      'egress:Print a bundle'\''s host allowlist for the Kubernetes egress sidecar'
       'search:Find bundles whose owner, name or description contains the text'
       'list:List bundles in the registry, or only one owner'\''s'
       'report:Report a bundle to the registry operator'
@@ -151,6 +152,14 @@ _capm() {
       if [[ $PREFIX == -* ]]; then vals=(--yes --allow-unenforced-egress --allow-global-anthropic-secret --accept-new-owner --accept-new-signer --allow-invalid-signature --accept-permission-changes --accept-changed-digest --workdir --model-url --model-key --model); compadd -- $vals; return 0; fi
       case $PREFIX in ./*|../*|/*|\~*|.|..) _files -/; return 0 ;; esac
       _capm_bundles
+      _files -/
+      return 0
+      ;;
+    egress)
+      case $flag in
+        --allow-host|-allow-host) return 0 ;;
+      esac
+      if [[ $PREFIX == -* ]]; then vals=(--allow-host); compadd -- $vals; return 0; fi
       _files -/
       return 0
       ;;

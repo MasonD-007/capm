@@ -41,6 +41,7 @@ complete -c capm -n 'test (__capm_argc) -eq 1' -a 'push' -d 'Package and publish
 complete -c capm -n 'test (__capm_argc) -eq 1' -a 'pull' -d 'Download a bundle and check its digest'
 complete -c capm -n 'test (__capm_argc) -eq 1' -a 'inspect' -d 'Show a bundle\'s declared permissions'
 complete -c capm -n 'test (__capm_argc) -eq 1' -a 'run' -d 'Launch an agent in a Docker Sandbox (sbx)'
+complete -c capm -n 'test (__capm_argc) -eq 1' -a 'egress' -d 'Print a bundle\'s host allowlist for the Kubernetes egress sidecar'
 complete -c capm -n 'test (__capm_argc) -eq 1' -a 'search' -d 'Find bundles whose owner, name or description contains the text'
 complete -c capm -n 'test (__capm_argc) -eq 1' -a 'list' -d 'List bundles in the registry, or only one owner\'s'
 complete -c capm -n 'test (__capm_argc) -eq 1' -a 'report' -d 'Report a bundle to the registry operator'
@@ -118,6 +119,10 @@ complete -c capm -n '__capm_at run' -l model-key -x
 complete -c capm -n '__capm_at run' -l model -x
 complete -c capm -n '__capm_at run' -a '(__capm_bundles)'
 complete -c capm -n '__capm_at run' -a '(__fish_complete_directories)'
+
+# capm egress
+complete -c capm -n '__capm_at egress' -l allow-host -x
+complete -c capm -n '__capm_at egress' -a '(__fish_complete_directories)'
 
 # capm search
 complete -c capm -n '__capm_at search' -l sort -x -a 'name recent downloads'

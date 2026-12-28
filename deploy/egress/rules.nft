@@ -1,0 +1,26 @@
+# Pod firewall: only the proxy (uid 15001) may open connections out of the pod.
+# Loaded once, in the pod's network namespace, before any other container runs.
+# This is what enforces the allowlist; HTTPS_PROXY only tells clients where to go.
+table inet capm_egress {
+	chain output {
+		type filter hook output priority filter; policy drop;
+
+		# The proxy's listener, and the pod talking to itself.
+		oifname "lo" accept
+
+		meta skuid 15001 accept
+
+		# Packets of TCP connections that already exist: replies to inbound
+		# connections, and the proxy's last packets, which have no owner once it
+		# has closed the socket. A bare SYN never matches, so this cannot open
+		# a connection. UDP is left out on purpose: another process could take
+		# over the port of a finished DNS lookup and keep using it.
+		tcp flags & (syn | ack) != syn ct state established accept
+
+		# IPv6 neighbour discovery is sent by the kernel and has no owner.
+		icmpv6 type { nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert } accept
+
+		# Everything else, DNS included, fails at once rather than timing out.
+		counter reject with icmpx type admin-prohibited
+	}
+}

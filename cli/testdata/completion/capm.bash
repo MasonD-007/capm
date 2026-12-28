@@ -44,7 +44,7 @@ _capm() {
   if [ "$cur" = "=" ]; then cur=""; fi
   if [ "$prev" = "=" ] && [ "$COMP_CWORD" -ge 2 ]; then prev="${COMP_WORDS[COMP_CWORD-2]}"; fi
 
-  if [ "$COMP_CWORD" -le 1 ]; then _capm_words "login whoami orgs logout tokens usage init lint push pull inspect run search list report known self-update outdated completion version"; return 0; fi
+  if [ "$COMP_CWORD" -le 1 ]; then _capm_words "login whoami orgs logout tokens usage init lint push pull inspect run egress search list report known self-update outdated completion version"; return 0; fi
   case "${COMP_WORDS[1]}" in
     login)
       case "$prev" in
@@ -151,6 +151,16 @@ _capm() {
         -*) _capm_words "--yes --allow-unenforced-egress --allow-global-anthropic-secret --accept-new-owner --accept-new-signer --allow-invalid-signature --accept-permission-changes --accept-changed-digest --workdir --model-url --model-key --model"; return 0 ;;
       esac
       _capm_ref_or_dir
+      return 0
+      ;;
+    egress)
+      case "$prev" in
+        --allow-host|-allow-host) return 0 ;;
+      esac
+      case "$cur" in
+        -*) _capm_words "--allow-host"; return 0 ;;
+      esac
+      _capm_files -d
       return 0
       ;;
     search)

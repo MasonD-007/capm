@@ -77,6 +77,7 @@ Commands:
   inspect   Show the bundle's declared permissions (not enforced; see the egress line);
             with --diff [oldversion], show what changed since the version you last ran
   run       Launch an agent in a Docker Sandbox (sbx)
+  egress    Print a bundle's host allowlist for the Kubernetes egress sidecar
   search    Find bundles whose owner, name or description contains the text
   list      List bundles in the registry, or only one owner's
   report    Report a bundle to the registry operator (malware, exposed secrets, impersonation)
@@ -114,6 +115,12 @@ capm run [--yes] [--workdir DIR] [--model-url URL] [--model-key KEY] [--model NA
   refusal names the one flag that does). Which repository signs a bundle is
   pinned like its owner; a different one is refused unless --accept-new-signer
   is given. See docs/security-notes.md.
+
+capm egress [dir] [--allow-host HOST]...
+  Prints the hosts a bundle declares (permissions.egress and MCP servers), one
+  per line, for the sidecar in deploy/egress, which blocks a Kubernetes pod from
+  reaching anything else. The model endpoint and the base agent's own hosts are
+  not included; add the ones you want with --allow-host.
 
 capm report <user/name[@version]> --reason malware|secrets-exposed|impersonation|other [--details TEXT]
   Sends an abuse report to the registry operator, who reviews it by hand. It
@@ -221,6 +228,8 @@ func runCommand(args []string, stdout, stderr io.Writer, e env) int {
 		return pull(args[1:], stdout, stderr, e)
 	case "run":
 		return runCmd(args[1:], stdout, stderr, e)
+	case "egress":
+		return egressCmd(args[1:], stdout, stderr)
 	case "search":
 		return search(args[1:], stdout, stderr, e)
 	case "list":

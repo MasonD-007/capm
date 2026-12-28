@@ -18,6 +18,10 @@ guarantee.
   policy. This is why `capm run` refuses to start without
   `--allow-unenforced-egress`, and why every inspect output carries the
   "Egress enforcement: NOT enforced yet" line.
+- **On Kubernetes, egress can be enforced.** The sidecar in
+  [deploy/egress](../deploy/egress/README.md) limits a pod to exactly the
+  hosts `capm egress` lists. It is separate from `capm run` and covers egress
+  only; its README lists what it does not cover.
 - **The base agent has its own egress.** The Claude Code kit reaches the
   Anthropic hosts listed under "Base agent" whatever the bundle declares. The
   OpenCode kit allows a broad multi-provider list that capm does not
